@@ -427,16 +427,16 @@ SSO_TTL_SEC = 60
 
 @router.get("/hub/ecurepair-sso")
 def ecurepair_sso(user: dict = Depends(require_auth)):
-    """Short-lived signed ticket; sso.php on the PHP side opens the session."""
+    """Open ECU World on the live PHP host.
+
+    Ticket SSO (`sso.php`) is optional — the PHP app does not ship that
+    endpoint yet, so the hub navigates straight to the app URL.
+    """
     from .admin_panel import package_for
 
     if not package_for(user)["ecurepair"]:
         raise HTTPException(403, "ECU World não incluso no seu pacote")
     if not ECUREPAIR_URL:
         raise HTTPException(404, "ECU World indisponível")
-    exp = int(time.time()) + SSO_TTL_SEC
-    display = user["display_name"] or user["username"]
-    payload = f"sso1:{user['username']}:{exp}:{display}".encode()
-    sig = hmac.new(SSO_SECRET, payload, hashlib.sha256).digest()
-    ticket = f"{_b64url(payload)}.{_b64url(sig)}"
-    return {"ok": True, "url": f"{ECUREPAIR_URL.rstrip('/')}/sso.php?t={ticket}"}
+    base = ECUREPAIR_URL.rstrip("/")
+    return {"ok": True, "url": f"{base}/"}

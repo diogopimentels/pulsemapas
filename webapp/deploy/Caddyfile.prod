@@ -1,0 +1,25 @@
+# Pulse Mapas — imported from /etc/caddy/Caddyfile.
+# Isolated: only this hostname. Do not replace other globalapp.lat sites.
+
+pulsemapas.globalapp.lat {
+	encode gzip zstd
+	reverse_proxy 127.0.0.1:8095 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

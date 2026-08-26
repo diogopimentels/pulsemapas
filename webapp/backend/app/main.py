@@ -1,4 +1,4 @@
-"""ECUmap API (Pulse Mapas + hub) — FastAPI + SQLite (VPS)."""
+"""ECUmap API (Pulse Mapas + hub) — FastAPI + SQLite (VPS, atrás do Caddy)."""
 
 from __future__ import annotations
 

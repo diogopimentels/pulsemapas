@@ -1,4 +1,4 @@
-"""SQLite database for BRASIL MAPAS (VPS-safe, no Docker/Postgres required)."""
+"""SQLite database for Pulse Mapas (VPS-safe; not MariaDB/Postgres)."""
 
 from __future__ import annotations
 

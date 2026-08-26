@@ -1,4 +1,7 @@
-# BRASIL MAPAS — VPS stack
+# ATENÇÃO: este compose é LEGADO (Postgres + Nginx).
+# O código em backend/app/db.py é SQLite e IGNORA DATABASE_URL.
+# Produção na VPS: systemd (brasil-mapas.service) + SQLite + Caddyfile.
+# Não use `deploy.sh` / este compose para republicar a VPS.
 services:
   db:
     image: postgres:16-alpine

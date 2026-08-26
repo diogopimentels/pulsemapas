@@ -1,21 +1,28 @@
 [Unit]
-Description=BRASIL MAPAS (SQLite + FastAPI)
+Description=Pulse Mapas (SQLite + FastAPI)
 After=network.target
-# Do not depend on caddy — isolated service
+# Caddy faz TLS/proxy na frente; este unit só escuta em 127.0.0.1:8095
 
 [Service]
 Type=simple
 User=root
 WorkingDirectory=/opt/brasil_mapas/backend
+EnvironmentFile=-/opt/brasil_mapas/.env
 Environment=DATABASE_PATH=/opt/brasil_mapas/data/brasil_mapas.db
 Environment=IMAGES_DIR=/opt/brasil_mapas/data/images
 Environment=DUMP_DIR=/opt/brasil_mapas/data
 Environment=STATIC_DIR=/opt/brasil_mapas/frontend/dist
 Environment=CORS_ORIGINS=*
-ExecStart=/opt/brasil_mapas/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8095 --workers 1
+# Obrigatório em produção (ver webapp/.env.example):
+#   BM_AUTH_SECRET
+#   PULSE_MASTER_USER
+#   PULSE_MASTER_PASS
+# Opcional SSO ECU World:
+#   ECUREPAIR_URL
+#   PULSE_SSO_SECRET
+ExecStart=/opt/brasil_mapas/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8095 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=on-failure
 RestartSec=3
-# Limit blast radius
 MemoryMax=2G
 TasksMax=200
 

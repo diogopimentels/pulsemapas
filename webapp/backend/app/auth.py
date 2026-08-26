@@ -19,13 +19,17 @@ from pydantic import BaseModel
 
 from .db import get_conn
 
-AUTH_SECRET = os.environ.get("BM_AUTH_SECRET", "brasil-mapas-dev-secret").encode()
+_auth_secret = os.environ.get("BM_AUTH_SECRET", "").strip()
+if not _auth_secret:
+    # Dev fallback only. Production MUST set BM_AUTH_SECRET in the unit/.env.
+    _auth_secret = "brasil-mapas-dev-secret"
+AUTH_SECRET = _auth_secret.encode()
 TOKEN_TTL_SEC = int(os.environ.get("BM_TOKEN_TTL", str(60 * 60 * 24 * 14)))  # 14 days
 
-# Seeds (first boot only)
-ADMIN_DEFAULT_PASS = os.environ.get("ECUMAP_ADMIN_PASS", "ecumap123")
-LEGACY_USER = os.environ.get("BM_USER", "junior")
-LEGACY_PASS = os.environ.get("BM_PASS", "102030")
+# Seeds (first boot only) — never ship real passwords as code defaults
+ADMIN_DEFAULT_PASS = os.environ.get("ECUMAP_ADMIN_PASS", "").strip()
+LEGACY_USER = os.environ.get("BM_USER", "").strip()
+LEGACY_PASS = os.environ.get("BM_PASS", "").strip()
 
 ECUREPAIR_URL = os.environ.get("ECUREPAIR_URL", "").strip() or None
 
@@ -47,14 +51,18 @@ CREATE TABLE IF NOT EXISTS users (
   active INTEGER NOT NULL DEFAULT 1,
   created_by INTEGER,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-  last_login TEXT
+  last_login TEXT,
+  pkg_ecumap INTEGER NOT NULL DEFAULT 1,
+  pkg_ecurepair INTEGER NOT NULL DEFAULT 1,
+  expires_at TEXT,
+  is_trial INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_team ON users(team_id);
 """
 
-MASTER_USER = os.environ.get("PULSE_MASTER_USER", "diogo@pulsemapas.com").strip().lower()
-MASTER_PASS = os.environ.get("PULSE_MASTER_PASS", "Kaja3105@")
+MASTER_USER = os.environ.get("PULSE_MASTER_USER", "").strip().lower()
+MASTER_PASS = os.environ.get("PULSE_MASTER_PASS", "").strip()
 MASTER_DISPLAY = os.environ.get("PULSE_MASTER_NAME", "Diogo · Master")
 
 SEED_TEAMS = [
@@ -115,11 +123,17 @@ def _migrate_role_check(conn: sqlite3.Connection) -> None:
           active INTEGER NOT NULL DEFAULT 1,
           created_by INTEGER,
           created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-          last_login TEXT
+          last_login TEXT,
+          pkg_ecumap INTEGER NOT NULL DEFAULT 1,
+          pkg_ecurepair INTEGER NOT NULL DEFAULT 1,
+          expires_at TEXT,
+          is_trial INTEGER NOT NULL DEFAULT 0
         );
         INSERT INTO users_new
-          (id, username, display_name, password_hash, role, team_id, active, created_by, created_at, last_login)
-        SELECT id, username, display_name, password_hash, role, team_id, active, created_by, created_at, last_login
+          (id, username, display_name, password_hash, role, team_id, active, created_by, created_at, last_login,
+           pkg_ecumap, pkg_ecurepair, expires_at, is_trial)
+        SELECT id, username, display_name, password_hash, role, team_id, active, created_by, created_at, last_login,
+               COALESCE(pkg_ecumap, 1), COALESCE(pkg_ecurepair, 1), expires_at, COALESCE(is_trial, 0)
         FROM users;
         DROP TABLE users;
         ALTER TABLE users_new RENAME TO users;
@@ -138,44 +152,49 @@ def _ensure_team(conn: sqlite3.Connection, slug: str, name: str) -> int:
 
 
 def _ensure_master(conn: sqlite3.Connection) -> None:
+    """Create the master account once. Never overwrite an existing password hash."""
     if not MASTER_USER or not MASTER_PASS:
         return
     team_id = _ensure_team(conn, "pulse-master", "Pulse Mapas · Master")
     row = conn.execute("SELECT id FROM users WHERE username = ?", (MASTER_USER,)).fetchone()
-    pw = hash_password(MASTER_PASS)
     if row:
         conn.execute(
-            "UPDATE users SET password_hash = ?, role = 'master', team_id = ?, "
+            "UPDATE users SET role = 'master', team_id = ?, "
             "display_name = ?, active = 1 WHERE id = ?",
-            (pw, team_id, MASTER_DISPLAY, row["id"]),
+            (team_id, MASTER_DISPLAY, row["id"]),
         )
     else:
         conn.execute(
-            "INSERT INTO users (username, display_name, password_hash, role, team_id) "
-            "VALUES (?, ?, ?, 'master', ?)",
-            (MASTER_USER, MASTER_DISPLAY, pw, team_id),
+            "INSERT INTO users (username, display_name, password_hash, role, team_id, "
+            "pkg_ecumap, pkg_ecurepair) VALUES (?, ?, ?, 'master', ?, 1, 1)",
+            (MASTER_USER, MASTER_DISPLAY, hash_password(MASTER_PASS), team_id),
         )
     conn.commit()
 
 
 def init_users_schema(conn: sqlite3.Connection) -> None:
+    from .admin_panel import ensure_admin_schema
+
     conn.executescript(USERS_SCHEMA)
+    # Additive columns (pkg_*, trial) MUST exist before any seed INSERT
+    ensure_admin_schema(conn)
     n = conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
     if not n:
         team_ids: dict[str, int] = {}
         for slug, name in SEED_TEAMS:
             team_ids[slug] = _ensure_team(conn, slug, name)
 
-        for slug, admins in SEED_ADMINS.items():
-            for username, display in admins:
-                conn.execute(
-                    "INSERT INTO users (username, display_name, password_hash, role, team_id) "
-                    "VALUES (?, ?, ?, 'admin', ?)",
-                    (username, display, hash_password(ADMIN_DEFAULT_PASS), team_ids[slug]),
-                )
+        if ADMIN_DEFAULT_PASS:
+            for slug, admins in SEED_ADMINS.items():
+                for username, display in admins:
+                    conn.execute(
+                        "INSERT INTO users (username, display_name, password_hash, role, team_id, "
+                        "pkg_ecumap, pkg_ecurepair) VALUES (?, ?, ?, 'admin', ?, 1, 1)",
+                        (username, display, hash_password(ADMIN_DEFAULT_PASS), team_ids[slug]),
+                    )
 
-        # Cliente legado (junior) na equipe master
-        if LEGACY_USER:
+        # Cliente legado — só se BM_USER e BM_PASS vierem do ambiente
+        if LEGACY_USER and LEGACY_PASS:
             conn.execute(
                 "INSERT INTO users (username, display_name, password_hash, role, team_id, "
                 "pkg_ecumap, pkg_ecurepair) VALUES (?, ?, ?, 'client', ?, 1, 1)",
@@ -189,9 +208,6 @@ def init_users_schema(conn: sqlite3.Connection) -> None:
         _migrate_role_check(conn)
 
     _ensure_master(conn)
-    from .admin_panel import ensure_admin_schema
-
-    ensure_admin_schema(conn)
 
 
 # ——— tokens ———

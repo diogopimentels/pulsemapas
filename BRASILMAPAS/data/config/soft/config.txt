@@ -1,0 +1,19 @@
+
+--------------------------------------------------------------------------------
+                              CONFIGURACION SOFTWARE
+--------------------------------------------------------------------------------
+
+Config_SOFT|component_1| lenguaje Programa |none|none|es
+Config_SOFT|component_2| Modo Schematic    |none|none|true
+Config_SOFT|component_3| Sonido Hardware   |none|none|true
+
+Config_SOFT|component_4| info Panel Autom. |none|none|true
+Config_SOFT|component_5|sin descripcion|none|none|false
+Config_SOFT|component_6|sin descripcion|none|none|false
+
+Config_SOFT|component_7|sin descripcion|none|none|true
+Config_SOFT|component_8|sin descripcion|none|none|false
+Config_SOFT|component_9|sin descripcion|none|none|false
+
+
+

@@ -1,0 +1,1 @@
+SW|SW1|-269|250|180|130|false|LED|Arduino : pin 13|true|extra1|extra2|extra3|extra4|extra5

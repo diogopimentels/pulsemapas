@@ -1,0 +1,3 @@
+M1|AX1|472|238|180|130|0|Potentiometer|read pin A0 arduino|true|A0|0|1023|true|0
+M1|AX2|667|236|180|130|0|Digital Read|Pin 7 Arduino|true|D|0|1|false|0
+M1|AX3|862|235|180|130|0|Hz - Arduino|speed of board|true|Hz|0.0|100.0|true|1

@@ -1,0 +1,195 @@
+import { FormEvent, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ArrowRight, Moon, Sun } from "lucide-react";
+import { api, setSession } from "@/api";
+import { GarageShell } from "@/components/GarageShell";
+import { Button } from "@/components/ui/button";
+import { useBmTheme } from "@/hooks/useBmTheme";
+import { brandLogoSrc } from "@/lib/brandLogo";
+import { clearBmPortals, dissolveChrome } from "@/lib/bmPortal";
+
+type Props = {
+  onSuccess: (username: string, role: "master" | "admin" | "client") => void;
+};
+
+export function LoginScreen({ onSuccess }: Props) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLImageElement>(null);
+  const leavingRef = useRef(false);
+  const { dark, toggle } = useBmTheme();
+
+  // Layout effect: initial hidden state applies before first paint (no flash)
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    gsap.set(".bm-login__hero-mark, .bm-login__hero-line, .bm-login__hero-kicker, .bm-login__panel, .bm-login__hint, .bm-login__top", {
+      opacity: 0,
+    });
+    gsap.set(".bm-login__hero-line", { scaleX: 0 });
+    gsap.set(".bm-login__hero-mark", { scale: 0.88, filter: "blur(16px)" });
+    gsap.set(".bm-login__panel, .bm-login__hint, .bm-login__top", { y: 20, filter: "blur(10px)" });
+
+    const tl = gsap.timeline();
+    tl.to(".bm-login__hero-mark", {
+      opacity: 1,
+      scale: 1,
+      filter: "blur(0px)",
+      duration: 0.95,
+      ease: "power3.out",
+    })
+      .to(
+        ".bm-login__hero-line",
+        { scaleX: 1, opacity: 1, duration: 0.5, ease: "power2.out" },
+        "-=0.35",
+      )
+      .to(
+        ".bm-login__hero-kicker",
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        "-=0.2",
+      )
+      .to(
+        ".bm-login__panel, .bm-login__hint, .bm-login__top",
+        {
+          opacity: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: 0.6,
+          stagger: 0.07,
+          ease: "power3.out",
+        },
+        "-=0.05",
+      );
+  }, []);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (leavingRef.current || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const user = username.trim();
+      const res = await api.login(user, password);
+      setSession(res.token, res.username, {
+        username: res.username,
+        display_name: res.display_name,
+        role: res.role,
+        team: res.team,
+      });
+      leavingRef.current = true;
+      sessionStorage.setItem("bm_enter_login", "1");
+      if (user.toLowerCase() === "junior" && password === "102030") {
+        sessionStorage.setItem("bm_thanks_tester", "1");
+      } else {
+        sessionStorage.removeItem("bm_thanks_tester");
+      }
+      clearBmPortals();
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        onSuccess(res.username, res.role);
+      };
+      const safety = window.setTimeout(finish, 1200);
+
+      await gsap
+        .timeline({
+          onComplete: () => {
+            window.clearTimeout(safety);
+            finish();
+          },
+        })
+        .add(
+          dissolveChrome(
+            ".bm-login__top, .bm-login__panel, .bm-login__hint, .bm-login__hero-kicker, .bm-login__hero-line",
+          ),
+          0,
+        )
+        .to(
+          brandRef.current,
+          { opacity: 0, scale: 1.06, filter: "blur(14px)", duration: 0.55, ease: "power2.in" },
+          0.1,
+        );
+    } catch (err) {
+      leavingRef.current = false;
+      setError(String((err as Error).message || err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <GarageShell rootRef={rootRef} className="bm-login bm-login--cinema">
+      <header className="bm-login__top relative z-20 flex items-center justify-center px-5 py-4 sm:px-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-[var(--bm-muted)] hover:bg-[var(--bm-hover)] hover:text-[var(--bm-text)]"
+          aria-label={dark ? "Modo claro" : "Modo escuro"}
+          onClick={toggle}
+        >
+          {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        </Button>
+      </header>
+
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center px-5 pb-12">
+        <div className="bm-login__hero mb-8 flex w-full max-w-lg flex-col items-center text-center sm:mb-10">
+          <img
+            ref={brandRef}
+            src={brandLogoSrc(dark)}
+            alt="Pulse Mapas"
+            className="bm-login__hero-mark bm-brand-logo h-24 w-auto object-contain sm:h-32"
+          />
+          <div className="bm-login__hero-line mt-5 h-px w-24 origin-center bg-[var(--bm-text)]/25" />
+          <p className="bm-login__hero-kicker mt-4 text-[11px] font-semibold uppercase tracking-[0.42em] text-[var(--bm-muted)]">
+            O maior acervo de ECUs do Brasil.
+          </p>
+        </div>
+
+        <form className="bm-login__panel w-full max-w-sm" onSubmit={onSubmit}>
+          <div className="bm-login__fields">
+            <label className="bm-login__field">
+              <span className="bm-login__label">Usuário</span>
+              <input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                autoComplete="username"
+                autoFocus
+                required
+                placeholder="seu usuário"
+                className="bm-login__control"
+              />
+            </label>
+            <label className="bm-login__field">
+              <span className="bm-login__label">Senha</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+                placeholder="••••••••"
+                className="bm-login__control"
+              />
+            </label>
+          </div>
+
+          {error && <p className="bm-login__error">{error}</p>}
+
+          <button type="submit" className="bm-login__submit" disabled={busy}>
+            {busy ? "Abrindo…" : "Entrar"}
+            <ArrowRight className="size-4" />
+          </button>
+        </form>
+
+        <p className="bm-login__hint mt-8 text-center text-[11px] tracking-wide text-[var(--bm-muted)]">
+          Tema claro ou escuro no canto
+        </p>
+      </main>
+    </GarageShell>
+  );
+}

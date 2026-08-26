@@ -1,0 +1,25 @@
+
+--------------------------------------------------------------------------------
+                              CONFIGURACION PDF
+--------------------------------------------------------------------------------
+
+Config_PDF|check_1|centrar titulo|none|none|true
+Config_PDF|check_2|ocultar descripcion|none|none|false
+Config_PDF|check_3|ocultar titulo y descripcion|none|none|false
+
+Config_PDF|check_4|Box PCB up|none|none|true
+Config_PDF|check_5|Box PCB bottom|none|none|false
+Config_PDF|check_6|ocultar Up Bottom|none|none|false
+
+Config_PDF|check_7|Membrete RIGHT|none|none|true
+Config_PDF|check_8|Membrete LEFT|none|none|false
+Config_PDF|check_9|Ocultar Membrete|none|none|false
+
+Config_PDF|check_10|Visible Marco agua|none|none|true
+Config_PDF|check_11|Texto Negro|none|none|false
+Config_PDF|textField|Texto campo|none|none|Movilcenter Lab
+Config_PDF|opacity|Opacidad text|none|none|10
+
+Config_PDF|check_12|fondo Atium|none|none|true
+
+

@@ -1,0 +1,2 @@
+POT|POT_X|447|238|180|130|0|Pwm Control|Pin 13 arduino|true|0|180|true|true|0
+SLD|POT_X|671|256|240|90|50|Pwm Control|pin 13 arduino|true|0|180|true|true|0

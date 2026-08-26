@@ -1,0 +1,80 @@
+GUI|1|guide_1|Interface 1 - example|Switch Simple|true|817,-6
+GUI|2|guide_2|interface 2 - example|3 Switch simple|true|-6,4
+GUI|3|guide_3|Interface 3 - example|Switch 3 Positions|true|0,0
+GUI|4|guide_4|Interface 4 - example|monitor variables 1|true|-92,8
+GUI|5|guide_5|Interface 5 - example|monitor variables 2|true|-43,-7
+GUI|6|guide_6|Interface 6 - example|Led - Pwm Control|true|-5,27
+GUI|7|guide_7|interface 7 - example|Voltimeter - V - mV|true|34,-1
+GUI|8|guide_8|interface 8 - example |injectors - status|true|-9,0
+GUI|9|guide_9|interface 9 - example|Throttle body / Cuerpo de Aceleración|true|0,0
+GUI|10|guide_10|- -|- -|true|0,0
+GUI|11|guide_11|- -|- -|true|0,0
+GUI|12|guide_12|- -|- -|true|350,120
+GUI|13|guide_13|- -|- -|true|0,0
+GUI|14|guide_14|- -|- -|true|0,0
+GUI|15|guide_15|- -|- -|true|350,120
+GUI|16|guide_16|- -|- -|true|0,0
+GUI|17|guide_17|- -|- -|true|0,0
+GUI|18|guide_18|- -|- -|true|0,0
+GUI|19|guide_19|- -|- -|true|0,0
+GUI|20|guide_20|- -|- -|true|0,0
+GUI|21|guide_21|- -|- -|true|0,0
+GUI|22|guide_22|- -|- -|true|0,0
+GUI|23|guide_23|- -|- -|true|0,0
+GUI|24|guide_24|- -|- -|true|0,0
+GUI|25|guide_25|- -|- -|true|0,0
+GUI|26|guide_26|- -|- -|true|0,0
+GUI|27|guide_27|- -|- -|true|0,0
+GUI|28|guide_28|- -|- -|true|0,0
+GUI|29|guide_29|- -|- -|true|0,0
+GUI|30|guide_30|- -|- -|true|0,0
+GUI|31|guide_31|- -|- -|true|0,0
+GUI|32|guide_32|- -|- -|true|0,0
+GUI|33|guide_33|- -|- -|true|0,0
+GUI|34|guide_34|- -|- -|true|0,0
+GUI|35|guide_35|- -|- -|true|0,0
+GUI|36|guide_36|- -|- -|true|0,0
+GUI|37|guide_37|- -|- -|true|0,0
+GUI|38|guide_38|- -|- -|true|0,0
+GUI|39|guide_39|- -|- -|true|0,0
+GUI|40|guide_40|- -|- -|true|0,0
+GUI|41|guide_41|- -|- -|true|0,0
+GUI|42|guide_42|- -|- -|true|0,0
+GUI|43|guide_43|- -|- -|true|0,0
+GUI|44|guide_44|- -|- -|true|0,0
+GUI|45|guide_45|- -|- -|true|0,0
+GUI|46|guide_46|- -|- -|true|0,0
+GUI|47|guide_47|- -|- -|true|0,0
+GUI|48|guide_48|- -|- -|true|0,0
+GUI|49|guide_49|- -|- -|true|0,0
+GUI|50|guide_50|- -|- -|true|0,0
+GUI|51|guide_51|- -|- -|true|0,0
+GUI|52|guide_52|- -|- -|true|0,0
+GUI|53|guide_53|- -|- -|true|0,0
+GUI|54|guide_54|- -|- -|true|0,0
+GUI|55|guide_55|- -|- -|true|0,0
+GUI|56|guide_56|- -|- -|true|0,0
+GUI|57|guide_57|- -|- -|true|0,0
+GUI|58|guide_58|- -|- -|true|0,0
+GUI|59|guide_59|- -|- -|true|0,0
+GUI|60|guide_60|- -|- -|true|0,0
+GUI|61|guide_61|- -|- -|true|0,0
+GUI|62|guide_62|- -|- -|true|0,0
+GUI|63|guide_63|- -|- -|true|0,0
+GUI|64|guide_64|- -|- -|true|0,0
+GUI|65|guide_65|- -|- -|true|0,0
+GUI|66|guide_66|- -|- -|true|0,0
+GUI|67|guide_67|- -|- -|true|0,0
+GUI|68|guide_68|- -|- -|true|0,0
+GUI|69|guide_69|- -|- -|true|0,0
+GUI|70|guide_70|- -|- -|true|0,0
+GUI|71|guide_71|- -|- -|true|0,0
+GUI|72|guide_72|- -|- -|true|0,0
+GUI|73|guide_73|- -|- -|true|0,0
+GUI|74|guide_74|- -|- -|true|0,0
+GUI|75|guide_75|- -|- -|true|0,0
+GUI|76|guide_76|- -|- -|true|0,0
+GUI|77|guide_77|- -|- -|true|0,0
+GUI|78|guide_78|- -|- -|true|0,0
+GUI|79|guide_79|- -|- -|true|0,0
+GUI|80|guide_80|- -|- -|true|0,0

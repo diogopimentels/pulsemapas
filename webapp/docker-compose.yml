@@ -1,0 +1,61 @@
+# BRASIL MAPAS — VPS stack
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-brasil_mapas}
+      POSTGRES_USER: ${POSTGRES_USER:-brasil}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-brasil_change_me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-brasil} -d ${POSTGRES_DB:-brasil_mapas}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-brasil}:${POSTGRES_PASSWORD:-brasil_change_me}@db:5432/${POSTGRES_DB:-brasil_mapas}
+      IMAGES_DIR: /data/images
+      DUMP_DIR: /data
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    volumes:
+      - ${DUMP_DATA_DIR:-../viewer/data}:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE: /api
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    depends_on:
+      - api
+
+  # one-shot: docker compose run --rm import
+  import:
+    build: ./backend
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-brasil}:${POSTGRES_PASSWORD:-brasil_change_me}@db:5432/${POSTGRES_DB:-brasil_mapas}
+      IMAGES_DIR: /data/images
+      DUMP_DIR: /data
+    volumes:
+      - ${DUMP_DATA_DIR:-../viewer/data}:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "app.importer"]
+
+volumes:
+  pgdata:

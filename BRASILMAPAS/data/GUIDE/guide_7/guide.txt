@@ -1,0 +1,3 @@
+M1|HZ|1010|72|180|130|0|HZ arduino|rx data hardware|true|Hz|0.0|100.0|true|1
+M3|VOL_V|416|255|180|130|0|Title|Description|true|V|0.0|5.0|false|1
+M3|VOL_mV|615|256|180|130|0|Title|Description|true|mV|0|5000|true|0

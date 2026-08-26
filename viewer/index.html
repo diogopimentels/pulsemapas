@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BRASIL MAPAS — Viewer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside id="sidebar">
+    <header class="brand">
+      <div class="brand-mark">BM</div>
+      <div>
+        <h1>BRASIL MAPAS</h1>
+        <p id="meta">carregando catálogo…</p>
+      </div>
+    </header>
+
+    <div class="filters">
+      <input id="search" type="search" placeholder="Buscar ECU, categoria, pinout…" />
+      <select id="categoria">
+        <option value="">Todas as categorias</option>
+      </select>
+    </div>
+
+    <div id="list" class="list"></div>
+  </aside>
+
+  <main id="main">
+    <div id="toolbar">
+      <div id="board-title">Selecione uma placa</div>
+      <div class="toolbar-actions">
+        <label class="tog"><input type="checkbox" id="tog-jumpers" checked /> Jumpers</label>
+        <label class="tog"><input type="checkbox" id="tog-regions" checked /> Regiões</label>
+        <label class="tog"><input type="checkbox" id="tog-texts" checked /> Textos</label>
+        <label class="tog"><input type="checkbox" id="tog-pads" checked /> Pads/Pins</label>
+        <label class="tog"><input type="checkbox" id="tog-other" checked /> Outros</label>
+        <button type="button" id="btn-fit">Enquadrar</button>
+        <button type="button" id="btn-reset">Reset zoom</button>
+      </div>
+    </div>
+
+    <div id="viewport">
+      <div id="empty">
+        <h2>Viewer local</h2>
+        <p>Rode o dump e sirva esta pasta com um HTTP server.</p>
+        <pre>python3 dump_catalog.py --images
+python3 -m http.server 8765</pre>
+      </div>
+      <div id="stage-wrap" hidden>
+        <canvas id="stage"></canvas>
+      </div>
+    </div>
+
+    <aside id="inspector">
+      <h3>Labels</h3>
+      <div id="label-stats"></div>
+      <h3>Selecionado</h3>
+      <pre id="selected">nenhum</pre>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

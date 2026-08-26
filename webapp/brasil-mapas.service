@@ -1,0 +1,23 @@
+[Unit]
+Description=BRASIL MAPAS (SQLite + FastAPI)
+After=network.target
+# Do not depend on caddy — isolated service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/brasil_mapas/backend
+Environment=DATABASE_PATH=/opt/brasil_mapas/data/brasil_mapas.db
+Environment=IMAGES_DIR=/opt/brasil_mapas/data/images
+Environment=DUMP_DIR=/opt/brasil_mapas/data
+Environment=STATIC_DIR=/opt/brasil_mapas/frontend/dist
+Environment=CORS_ORIGINS=*
+ExecStart=/opt/brasil_mapas/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8095 --workers 1
+Restart=on-failure
+RestartSec=3
+# Limit blast radius
+MemoryMax=2G
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

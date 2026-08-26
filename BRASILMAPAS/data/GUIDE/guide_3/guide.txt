@@ -1,0 +1,1 @@
+SW3|SW1|614|219|180|130|1|Led 1,2,3|pines 11, 12, 13 arduino|true|extra1|extra2|extra3|extra4|extra5

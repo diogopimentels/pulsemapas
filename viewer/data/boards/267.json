@@ -1,0 +1,41 @@
+{
+  "id": 267,
+  "categoria": "ECUS : Linha Leve",
+  "sub_categoria": "Módulo de Gerenciamento Motor",
+  "solucion": "ECM : Controle de Motor",
+  "url_image": "http://155.117.46.33/reparos/static/images/ecu/267.png",
+  "pcb_txt": [
+    " ------------------------------------------------------------------------",
+    "",
+    "                  HERE ALL YOUR COMANDS OF YOUR PCB                      ",
+    "",
+    " ------------------------------------------------------------------------",
+    "",
+    "                                                                         ",
+    "",
+    "LabelSimple|1|55536|AMPLIFICADOR OPERACIONAL DO SENSOR DE DETONAÇÃO - LM2904|105|168",
+    "LabelSimple|2|55544|CAPACITOR SAÍDA DE TENSÃO DE ALIMENTAÇÃO 5V|285|700",
+    "LabelSimple|3|55541|CIRCUITO DA LINHA K / CONEXÃO TERMINAL 30|105|605",
+    "LabelSimple|4|55509|CIRCUITO DA TENSÃO DE ALIMENTAÇÃO (LINHA +30): CAPACITOR 35V|229|708",
+    "LabelSimple|5|55527|CIRCUITO DE ALIMENTAÇÃO DO MOTOR ELETRÔNICO DO CORPO DA BORBOLETA|109|108",
+    "LabelSimple|6|55533|CIRCUITO DO SENSOR 01 DE POSIÇÃO DA BORBOLETA - TPS 1|169|233",
+    "LabelSimple|7|55532|CIRCUITO DO SENSOR DE ROTAÇÃO - CKP|104|327",
+    "LabelSimple|8|55519|CIRCUITO DO SINAL DA REDE CAN|102|519",
+    "LabelSimple|9|55546|CIRCUITO DO SINAL DO INTERRUPTOR DO PEDAL DE FREIO - BPP|303|471",
+    "LabelSimple|10|55503|PROCESSADOR - ST10F275-CEG|187|310",
+    "LabelSimple|11|55522|REGULADOR DE TENSÃO / LINHA K (30595)|242|767",
+    "LabelSimple|12|55524|TRANSISTOR DE ALIMENTAÇÃO PARA CONTROLE BORBOLETA - FDD 5810|103|707"
+  ],
+  "config_txt": [
+    "",
+    "Config_PCB|001|none|none|true|ECM : Módulo de Gerenciamento Motor 267",
+    "Config_PCB|002|none|none|true|Estrutura de controle de injeção e sensores integrados",
+    "Config_PCB|003|none|none|true|true",
+    "Config_PCB|004|none|none|true|900,382",
+    "Config_PCB|005|none|none|true|1.0"
+  ],
+  "autor": "Angelo Guido Barissa Carniel Junior",
+  "estado": "true",
+  "date_creation": "2026-06-19",
+  "date_update": null
+}

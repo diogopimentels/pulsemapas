@@ -1,0 +1,4 @@
+M1|HZ|1104|101|180|130|0|RX speed|arduino loop() speed|true|Hz|0.0|100.0|true|1
+M4|J1|367|269|180|130|0|Hz|Description|true|extra1|extra2|extra3|extra4|extra5
+M4|J1|566|272|180|130|0|Hz|Description|true|extra1|extra2|extra3|extra4|extra5
+M4|J1|769|273|180|130|0|Hz|Description|true|extra1|extra2|extra3|extra4|extra5

@@ -1,0 +1,25 @@
+[Unit]
+Description=Pulse Mapas isolated (SQLite + FastAPI)
+After=network.target
+# Isolated unit: does not stop/start Caddy, MariaDB, or other apps
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/pulsemapas/backend
+EnvironmentFile=-/opt/pulsemapas/.env
+Environment=DATABASE_PATH=/opt/pulsemapas/data/pulse_mapas.db
+Environment=IMAGES_DIR=/opt/pulsemapas/data/images
+Environment=DUMP_DIR=/opt/pulsemapas/data
+Environment=STATIC_DIR=/opt/pulsemapas/frontend/dist
+Environment=CORS_ORIGINS=*
+Environment=ECUWORLD_ROOT=/opt/ecu_repair/app
+Environment=ECUWORLD_DB=/var/lib/ecu_repair/globalapp/sistema.sqlite
+ExecStart=/opt/pulsemapas/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8095 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+MemoryMax=2G
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

@@ -13,12 +13,14 @@ import {
 import { AdminScreen } from "@/AdminScreen";
 import { BoardsScreen } from "@/BoardsScreen";
 import { CinemaShell } from "@/components/CinemaShell";
+import { EcuManualScreen } from "@/EcuManualScreen";
+import { EcuWorldScreen } from "@/EcuWorldScreen";
 import { HubScreen } from "@/HubScreen";
 import { LoginScreen } from "@/LoginScreen";
 import { MontadorasScreen } from "@/MontadorasScreen";
 import { ViewerScreen } from "@/ViewerScreen";
 
-type Screen = "login" | "hub" | "admin" | "makers" | "boards" | "viewer";
+type Screen = "login" | "hub" | "admin" | "makers" | "boards" | "viewer" | "ecuworld" | "ecu-manual";
 
 function homeForRole(role: Profile["role"] | undefined): Screen {
   return isStaff(role) ? "admin" : "hub";
@@ -51,6 +53,7 @@ export default function App() {
   const [username, setUsername] = useState(() => getUsername() || "");
   const [maker, setMaker] = useState<Montadora | null>(null);
   const [boardId, setBoardId] = useState<number | null>(null);
+  const [ecuManualId, setEcuManualId] = useState<string | null>(null);
 
   useEffect(() => {
     syncPath(screen);
@@ -69,8 +72,6 @@ export default function App() {
         };
         setProfile(profile);
         setUsername(r.username);
-        // se o token for de staff e caiu no hub por engano (perfil antigo), corrige
-        if (isStaff(r.role) && screen === "hub") setScreen("admin");
         if (!isStaff(r.role) && screen === "admin") setScreen("hub");
       })
       .catch(() => {
@@ -79,6 +80,7 @@ export default function App() {
         setUsername("");
         setMaker(null);
         setBoardId(null);
+        setEcuManualId(null);
       });
   }, [screen]);
 
@@ -87,6 +89,7 @@ export default function App() {
     setUsername("");
     setMaker(null);
     setBoardId(null);
+    setEcuManualId(null);
     setScreen("login");
   }, []);
 
@@ -114,10 +117,38 @@ export default function App() {
         username={username}
         onLogout={onLogout}
         onOpenAdmin={() => setScreen("admin")}
+        onOpenEcuWorld={() => {
+          setEcuManualId(null);
+          setScreen("ecuworld");
+        }}
         onOpenBrasilMapas={() => {
           setMaker(null);
           setBoardId(null);
           setScreen("makers");
+        }}
+      />
+    );
+  } else if (screen === "ecuworld") {
+    body = (
+      <EcuWorldScreen
+        username={username}
+        onLogout={onLogout}
+        onBack={() => setScreen("hub")}
+        onOpenManual={(id) => {
+          setEcuManualId(id);
+          setScreen("ecu-manual");
+        }}
+      />
+    );
+  } else if (screen === "ecu-manual" && ecuManualId) {
+    body = (
+      <EcuManualScreen
+        manualId={ecuManualId}
+        username={username}
+        onLogout={onLogout}
+        onBack={() => {
+          setEcuManualId(null);
+          setScreen("ecuworld");
         }}
       />
     );

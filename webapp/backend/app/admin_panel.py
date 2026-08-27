@@ -34,9 +34,14 @@ def _iso(dt: datetime) -> str:
 
 
 def client_ip(request: Request) -> str:
-    xff = request.headers.get("x-forwarded-for") or request.headers.get("x-real-ip")
+    # Caddy sets X-Real-IP to the connecting client (see webapp/Caddyfile).
+    # Prefer it over X-Forwarded-For[0], which a client can spoof.
+    real = (request.headers.get("x-real-ip") or "").strip()
+    if real:
+        return real
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
     if xff:
-        return xff.split(",")[0].strip()
+        return xff.split(",")[-1].strip()
     if request.client:
         return request.client.host
     return ""

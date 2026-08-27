@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# LEGADO: sobe Postgres+Nginx via Docker. O backend atual é SQLite e
+# ignora DATABASE_URL — este script NÃO é o caminho de produção.
+# VPS: Caddyfile + brasil-mapas.service + SQLite em /opt/brasil_mapas.
 set -euo pipefail
 cd "$(dirname "$0")"
 

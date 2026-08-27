@@ -1,0 +1,33 @@
+# Pulse Mapas — Caddy na VPS (TLS automático).
+# O app NÃO usa MariaDB: FastAPI + SQLite em 127.0.0.1:8095.
+# MariaDB no host fica para o ECU World (PHP), noutro site block.
+#
+# Instalar:  cp webapp/Caddyfile /etc/caddy/Caddyfile
+#            systemctl reload caddy
+#
+# Variável (opcional): PULSE_DOMAIN=pulsemapas.com
+
+{$PULSE_DOMAIN:pulsemapas.com} {
+	encode gzip zstd
+
+	reverse_proxy 127.0.0.1:8095 {
+		# Sobrescreve headers do cliente — IP bans / telemetria
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+# Exemplo ECU World no mesmo Caddy (ajuste root/php):
+# ecuworld.{$PULSE_DOMAIN:pulsemapas.com} {
+# 	root * /var/www/ecuworld
+# 	php_fastcgi unix//run/php/php-fpm.sock
+# 	file_server
+# }

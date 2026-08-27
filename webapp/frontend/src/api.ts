@@ -206,6 +206,55 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json();
 }
 
+export type EcuBrand = {
+  name: string;
+  slug: string;
+  count: number;
+  logo: string | null;
+};
+
+export type EcuManualListItem = {
+  id: number;
+  manual_id: string;
+  title: string;
+  subtitle: string | null;
+  tipo: string | null;
+  vehicles: number;
+  models: string[];
+};
+
+export type EcuTag = {
+  id?: number;
+  label?: string;
+  box?: { top: number; left: number; width: number; height: number };
+};
+
+export type EcuBoard = {
+  img: string;
+  label: string;
+  ref_w: number;
+  ref_h: number;
+  image_url: string | null;
+  tags: EcuTag[];
+};
+
+export type EcuManual = {
+  id: string;
+  title: string;
+  subtitle: string;
+  tipo: string;
+  full_title: string;
+  items: Array<{ marca?: string; modelo?: string; ano_texto?: string }>;
+  boards: EcuBoard[];
+};
+
+export function ecuImageUrl(path: string | null | undefined) {
+  if (!path) return "";
+  const token = getToken();
+  const joiner = path.includes("?") ? "&" : "?";
+  return token ? `${API_BASE}${path}${joiner}token=${encodeURIComponent(token)}` : `${API_BASE}${path}`;
+}
+
 export function boardImageUrl(boardId: number) {
   const token = getToken();
   const q = token ? `?token=${encodeURIComponent(token)}` : "";
@@ -225,7 +274,15 @@ export const api = {
       body: JSON.stringify({ current, new: next }),
     }),
   hub: () => request<{ ok: boolean; tools: HubTool[] } & Profile>("/hub"),
-  ecurepairSso: () => request<{ ok: boolean; url: string }>("/hub/ecurepair-sso"),
+  ecuBrands: () => request<{ ok: boolean; items: EcuBrand[] }>("/ecuworld/brands"),
+  ecuManuals: (params: { marca?: string; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params.marca) qs.set("marca", params.marca);
+    if (params.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs}` : "";
+    return request<{ ok: boolean; items: EcuManualListItem[] }>(`/ecuworld/manuals${suffix}`);
+  },
+  ecuManual: (id: string) => request<EcuManual & { ok: boolean }>(`/ecuworld/manuals/${encodeURIComponent(id)}`),
   track: (event: string, meta?: Record<string, unknown>) =>
     request<{ ok: boolean }>("/telemetry", {
       method: "POST",

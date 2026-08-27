@@ -31,7 +31,6 @@ ADMIN_DEFAULT_PASS = os.environ.get("ECUMAP_ADMIN_PASS", "").strip()
 LEGACY_USER = os.environ.get("BM_USER", "").strip()
 LEGACY_PASS = os.environ.get("BM_PASS", "").strip()
 
-ECUREPAIR_URL = os.environ.get("ECUREPAIR_URL", "").strip() or None
 
 USERS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS teams (
@@ -387,6 +386,7 @@ def change_password(body: PasswordBody, user: dict = Depends(require_auth)):
 @router.get("/hub")
 def hub(user: dict = Depends(require_auth)):
     from .admin_panel import package_for
+    from .ecuworld import catalog_ready
 
     pkg = package_for(user)
     tools = [
@@ -404,40 +404,15 @@ def hub(user: dict = Depends(require_auth)):
             "id": "ecu-repair",
             "name": "ECU World",
             "tagline": "Base de reparos e soluções ECU World",
-            "kind": "external",
+            "kind": "internal",
             "status": (
                 "locked"
                 if not pkg["ecurepair"]
-                else ("online" if ECUREPAIR_URL else "soon")
+                else ("online" if catalog_ready() else "soon")
             ),
             "locked": not pkg["ecurepair"],
-            "url": ECUREPAIR_URL,
             "logo": "/tools/ecu-repair.png",
             "logo_dark": "/tools/ecu-repair-dark.png",
         },
     ]
     return {"ok": True, "tools": tools, **profile_payload(user)}
-
-
-# ——— SSO ECU World (2 softwares, 1 login) ———
-
-SSO_SECRET = (os.environ.get("PULSE_SSO_SECRET", "").strip() or "").encode() or AUTH_SECRET
-SSO_TTL_SEC = 60
-
-
-@router.get("/hub/ecurepair-sso")
-def ecurepair_sso(user: dict = Depends(require_auth)):
-    """Short-lived signed ticket. sso.php on ECU Repair opens the PHP session."""
-    from .admin_panel import package_for
-
-    if not package_for(user)["ecurepair"]:
-        raise HTTPException(403, "ECU World não incluso no seu pacote")
-    if not ECUREPAIR_URL:
-        raise HTTPException(404, "ECU World indisponível")
-    exp = int(time.time()) + SSO_TTL_SEC
-    display = (user["display_name"] or user["username"]).replace(":", " ")
-    role = user.get("role") or "client"
-    payload = f"sso1:{user['username']}:{exp}:{role}:{display}".encode()
-    sig = hmac.new(SSO_SECRET, payload, hashlib.sha256).digest()
-    ticket = f"{_b64url(payload)}.{_b64url(sig)}"
-    return {"ok": True, "url": f"{ECUREPAIR_URL.rstrip('/')}/sso.php?t={ticket}"}

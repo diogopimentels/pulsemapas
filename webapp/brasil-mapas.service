@@ -17,9 +17,9 @@ Environment=CORS_ORIGINS=*
 #   BM_AUTH_SECRET
 #   PULSE_MASTER_USER
 #   PULSE_MASTER_PASS
-# Opcional SSO ECU World:
-#   ECUREPAIR_URL
-#   PULSE_SSO_SECRET
+# Opcional ECU World interno:
+#   ECUWORLD_ROOT=/opt/ecu_repair/app
+#   ECUWORLD_DB=/var/lib/ecu_repair/globalapp/sistema.sqlite
 ExecStart=/opt/brasil_mapas/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8095 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=on-failure
 RestartSec=3

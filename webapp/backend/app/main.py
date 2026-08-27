@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .auth import init_users_schema, require_auth, router as auth_router
 from .admin_panel import package_for, router as admin_router
+from .ecuworld import router as ecuworld_router
 from .db import DUMP_DIR, IMAGES_DIR, STATIC_DIR, get_conn, init_schema, row_to_dict, rows_to_dicts
 
 
@@ -36,6 +37,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(admin_router)
+app.include_router(ecuworld_router)
 
 
 @app.on_event("startup")

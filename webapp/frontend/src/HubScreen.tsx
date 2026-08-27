@@ -11,6 +11,7 @@ import { clearBmPortals, dissolveChrome } from "@/lib/bmPortal";
 type Props = {
   username: string;
   onOpenBrasilMapas: () => void;
+  onOpenEcuWorld: () => void;
   onOpenAdmin: () => void;
   onLogout: () => void;
 };
@@ -21,7 +22,7 @@ const TESTER_WA_HREF = `https://wa.me/${TESTER_WA}?text=${encodeURIComponent(
   "Olá! Testei o Pulse Mapas e quero adquirir o acesso com a promoção.",
 )}`;
 
-export function HubScreen({ username, onOpenBrasilMapas, onOpenAdmin, onLogout }: Props) {
+export function HubScreen({ username, onOpenBrasilMapas, onOpenEcuWorld, onOpenAdmin, onLogout }: Props) {
   const [tools, setTools] = useState<HubTool[]>([]);
   const [profile, setLocalProfile] = useState<Profile | null>(() => getProfile());
   const [error, setError] = useState<string | null>(null);
@@ -223,24 +224,9 @@ export function HubScreen({ username, onOpenBrasilMapas, onOpenAdmin, onLogout }
       );
   }
 
-  function openEcuWorld(tool: HubTool) {
-    if (!tool.url || leavingRef.current) return;
-    leavingRef.current = true;
-
-    // SSO ticket + dissolve in parallel; navigate when both are done
-    const anim = new Promise<void>((resolve) => {
-      gsap
-        .timeline({ onComplete: resolve })
-        .add(
-          dissolveChrome(
-            ".bm-hub__bar, .bm-hub__brand, .bm-hub__eyebrow, .bm-hub__title, .bm-hub__line, .bm-hub__poster, .bm-hub__hint",
-          ),
-        );
-    });
-
-    Promise.all([api.ecurepairSso().catch(() => null), anim]).then(([sso]) => {
-      window.location.assign(sso?.url || tool.url!);
-    });
+  function openEcuWorld() {
+    if (leavingRef.current) return;
+    dissolveAll(onOpenEcuWorld);
   }
 
   function openTool(tool: HubTool) {
@@ -250,9 +236,9 @@ export function HubScreen({ username, onOpenBrasilMapas, onOpenAdmin, onLogout }
       openBrasilMapas();
       return;
     }
-    if (tool.kind === "external" && tool.url) {
+    if (tool.id === "ecu-repair") {
       api.track("tool_open", { tool: "ecu-world" });
-      openEcuWorld(tool);
+      openEcuWorld();
     }
   }
 

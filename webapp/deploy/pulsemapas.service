@@ -13,6 +13,8 @@ Environment=IMAGES_DIR=/opt/pulsemapas/data/images
 Environment=DUMP_DIR=/opt/pulsemapas/data
 Environment=STATIC_DIR=/opt/pulsemapas/frontend/dist
 Environment=CORS_ORIGINS=*
+Environment=ECUWORLD_ROOT=/opt/ecu_repair/app
+Environment=ECUWORLD_DB=/var/lib/ecu_repair/globalapp/sistema.sqlite
 ExecStart=/opt/pulsemapas/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8095 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
 Restart=on-failure
 RestartSec=3
